@@ -1,0 +1,27 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: skyway
+      POSTGRES_USER: skyway
+      POSTGRES_PASSWORD: skyway_local_only
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - skyway_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skyway -d skyway"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  skyway_postgres_data:
